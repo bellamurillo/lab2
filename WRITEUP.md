@@ -6,8 +6,8 @@
 # GitHub knows you as a username, Canvas knows you as a student, and this is
 # the only place those two meet. A blank or wrong ID means a grade that lands
 # on nobody, and I have to come find you to fix it.
-name: "YOUR NAME AS IT APPEARS IN CANVAS"
-student_id: "YOUR 9-DIGIT CSULB ID"
+name: Isabella Murillo
+student_id: 033124037
 ---
 
 # The Dungeon: writeup
@@ -34,7 +34,9 @@ the struct if the Wizard copied a longer string into it, and why would no
 error appear at the moment of the copy?
 
 <!-- your answer -->
+Each process does have its own address space, yet mmap mpas the shared memory into each of them. In the game.c file, shm_open is called and both O_CREAT and O_RDWR create the named segment part. All of this is sizes the dungeon through ftruncate. The other processes, or the characters: barbarian, wizard, and rogue, all call shm_open without needing O_CREAT because it is preexisting. This brings them straight to mmap. 'mmap' gives back the address where the segment starts and it retursn void * because it's assigned to struct Dungeon *. You can use it because the struct layout itself is fixed by the dungeon_info.h. The dungeon is able to see this because of the MAP_SHARED where the addresses memory is the same.
 
+If the wizard copied a string greated than 100 characters, an error would appear because C has no bounds checking it. A longer string would keep writing into those fields. No error would appear because each byte is written inside the map, meaning the hardware wouldnt be able to see this bug. The decode_spell helps avoid this because it leaves room for the '\0'.
 
 ---
 
@@ -49,7 +51,9 @@ Your handler runs *instead of* the code that was waiting. What does
 running when the next signal arrives?
 
 <!-- your answer -->
+A waiting character repeats its cycle of checking for a dungeon and then running, simply waiting for it's turn before a semaphore is flagged. Nanosleep is also used so that it is not hogging the CPU. When the sginal arrives, the dungeon_signal is sent by the dungeon to that PID. The kernel will run handle_turn whenevr it is their turn. The handler will set my_turn = 1 and is a volatile_sig_atomic_t because it's the only one that can be written. The interrupted code starts up again and clears a path for the work to be done. 
 
+What changes when 'SA_RESTART' is brought up is that the code would have to retry withou it. The kernel would automatically resteart the code and never see the interruption at all. If the handler is still running when the next signal arrives, then only one is delivered and a turn gets lost. 
 
 ---
 
@@ -69,7 +73,9 @@ Then answer both:
 sequence, and who is waiting on whom.
 
 <!-- your answer -->
+The dungeon will send the 'SEMAPHORE_SIGNAL' to each character and the handler sets a semaphore_turn = 1, here both levers are at 1. The barbarian runs sem_wait(lever_one) and lever one gets changed to 0 by the barbarian. The wizard does the same with the second lever. IN that time, the door gets held and the barbarian and wizard are now waiting on the rogue. The dungeon places treasure[i] one at a time and the rogue copies each letter into spoils[i] where no semaphore changes. The rogue writes spoils[3] and in their loops is when it would be noticed. Each holder will then excute sem_post where both levers become 1. When the dungeon sees this, they are back at 1 and the rogue is out because it had all four of the letters. 
 
+If the characters were posting its lever too early then the dungeon is checking while the door is still open. The dungeon would basically see if the door is no longer held and you would lose the treasure and the doors being open. If it was never posted, the levers are at 0 and the doors stay closed. The rogue becomes locked inside.
 
 ---
 
@@ -84,7 +90,7 @@ which a launcher like yours could lose the whole run, and say what in your code
 prevents it, or admit that nothing does.
 
 <!-- your answer -->
-
+In that time, my characters install its signal handlers, opens it, and maps the shared memory. It will run (!dungeon->running) and nanosleep() so that it waits for the runing to be true until it can enter the dungeon itself. The handlers are installed first so that the signal of the handlers lets them know that the characters arrive early. The game itself has a shared memory before the first fork so that ta character cant fail to open them. My code however, can clear its memory for a new run. 
 
 ---
 
@@ -96,3 +102,4 @@ assistant that explained a concept, list it here. Citing is never penalised. Not
 is.
 
 <!-- your sources -->
+I used ChatGPT and some help from geeksforgeeks

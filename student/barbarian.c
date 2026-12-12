@@ -27,6 +27,8 @@ static void handle_turn(int signal_number) {
 
 static volatile sig_atomic_t semaphore_turn = 0;
 
+static volatile sig_atomic_t attacking = 0;
+
 static void handle_semaphore(int signal_number)
 {
 	(void)signal_number;
@@ -38,11 +40,15 @@ static void service_turn(struct Dungeon *dungeon)
 {
 	if (my_turn) {
 		my_turn = 0;
+		attacking = 1;
+	}
+
+	if (attacking) {
 		dungeon->barbarian.attack = dungeon->enemy.health;
 	}
 }
 
-// waits on the semaphore with sem_wait; a signal interrupts it with EINTR,
+// waits on the semaphore with sem_wait + a signal interrupts it with EINTR,
 // so we answer the dungeon's signal and then go back to waiting
 static int wait_for_semaphore(sem_t *sem, struct Dungeon *dungeon)
 {

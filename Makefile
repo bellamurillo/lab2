@@ -17,19 +17,21 @@ include dungeon/dungeon.mk
 
 .PHONY: all clean
 
+all: game barbarian wizard rogue
+
 # this builds all four programs and makes $(DUNGEON) a prerequisite + file to link
 
 game: student/game.c $(DUNGEON)
-	$(CC) $(DUNGEON_CFLAGS -o $@ $< $(DUNGEON $(DUNGEON_LIBS)
+	$(CC) $(DUNGEON_CFLAGS) -o $@ $< $(DUNGEON) $(DUNGEON_LIBS)
 
 barbarian: student/barbarian.c $(DUNGEON)
-	$(CC) $(DUNGEON_CFLAGS -o $@ $< $(DUNGEON $(DUNGEON_LIBS)
+	$(CC) $(DUNGEON_CFLAGS) -o $@ $< $(DUNGEON) $(DUNGEON_LIBS)
 
 wizard: student/wizard.c $(DUNGEON)
-	$(CC) $(DUNGEON_CFLAGS -o $@ $< $(DUNGEON $(DUNGEON_LIBS)
+	$(CC) $(DUNGEON_CFLAGS) -o $@ $< $(DUNGEON) $(DUNGEON_LIBS)
 
 rogue: student/rogue.c $(DUNGEON)
-	$(CC) $(DUNGEON_CFLAGS -o $@ $< $(DUNGEON $(DUNGEON_LIBS)
+	$(CC) $(DUNGEON_CFLAGS) -o $@ $< $(DUNGEON) $(DUNGEON_LIBS)
 
 clean:
 	rm -f game barbarian wizard rogue

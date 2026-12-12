@@ -1,0 +1,19 @@
+# Build output
+game
+barbarian
+wizard
+rogue
+*.o
+!dungeon/lib/*.o
+*.dSYM/
+
+# Dungeon run output
+run-receipt.txt
+selfcheck-run.txt
+dungeon-run*.txt
+
+# Editors and OS
+.DS_Store
+.vscode/
+*.swp
+

@@ -17,6 +17,8 @@ include dungeon/dungeon.mk
 
 .PHONY: all clean
 
+# this builds all four programs and makes $(DUNGEON) a prerequisite + file to link
+
 game: student/game.c $(DUNGEON)
 	$(CC) $(DUNGEON_CFLAGS -o $@ $< $(DUNGEON $(DUNGEON_LIBS)
 

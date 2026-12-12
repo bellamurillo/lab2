@@ -14,3 +14,20 @@ include dungeon/dungeon.mk
 # Each one is compiled with $(DUNGEON_CFLAGS), linked with $(DUNGEON), and
 # linked with $(DUNGEON_LIBS) at the END of the command. Running `make` with
 # no arguments must build all four. A `clean` target is a good idea.
+
+.PHONY: all clean
+
+game: student/game.c $(DUNGEON)
+	$(CC) $(DUNGEON_CFLAGS -o $@ $< $(DUNGEON $(DUNGEON_LIBS)
+
+barbarian: student/barbarian.c $(DUNGEON)
+	$(CC) $(DUNGEON_CFLAGS -o $@ $< $(DUNGEON $(DUNGEON_LIBS)
+
+wizard: student/wizard.c $(DUNGEON)
+	$(CC) $(DUNGEON_CFLAGS -o $@ $< $(DUNGEON $(DUNGEON_LIBS)
+
+rogue: student/rogue.c $(DUNGEON)
+	$(CC) $(DUNGEON_CFLAGS -o $@ $< $(DUNGEON $(DUNGEON_LIBS)
+
+clean:
+	rm -f game barbarian wizard rogue
